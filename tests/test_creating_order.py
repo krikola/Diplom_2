@@ -1,7 +1,7 @@
 import allure
 import pytest
 import requests
-from data.api_information import Endpoints, ResponseCode, ResponseMessages
+from data.api import Endpoints, ResponseCode, ResponseMessages
 from helpers.helpers import Ingredients
 
 

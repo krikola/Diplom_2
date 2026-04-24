@@ -2,8 +2,7 @@ import pytest
 import allure
 import requests
 from helpers.helpers import User
-from data.api_information import ResponseCode, ResponseMessages, Endpoints
-
+from data.api import ResponseCode, ResponseMessages, Endpoints
 
 class TestCreatingUser:
 
@@ -12,8 +11,11 @@ class TestCreatingUser:
     @allure.description('В рамках данного тест-кейса проверяется, '
                         'что при отправке запроса на создание уникального пользователя - код ответа 200 ОК, пользователь создаётся')
     def test_create_unique_user_success(self, user_with_cleanup):
+        payload = user_with_cleanup[0]
+
         with allure.step("Отправить POST-запрос на создание пользователя"):
-            payload, response = user_with_cleanup
+            response = requests.post(Endpoints.CREATING_USER, json=payload)
+
         with allure.step("Пользователь успешно создан"):
             assert response.status_code == ResponseCode.OK
             assert response.json().get("success") == True
@@ -30,6 +32,7 @@ class TestCreatingUser:
     def test_create_existing_user_should_fail(self, user_with_cleanup):
         with allure.step("Отправить POST-запрос на создание пользователя"):
             payload, response = user_with_cleanup
+
         with allure.step("Отправить запрос на создание пользователя с теми же данными"):
             second_response = requests.post(Endpoints.CREATING_USER,
                 json=payload
@@ -60,7 +63,7 @@ class TestCreatingUser:
                         'что при отправке запроса на создание пользователя без указания email - код ответа 403 Forbidden, пользователь не создаётся')
     def test_create_user_without_email_should_fail(self, create_new_user):
         with allure.step("Отправить POST-запрос на создание пользователя без email"):
-            payload = User.create_user_without_name()
+            payload = User.create_user_without_email()  # Исправлено: был create_user_without_name()
             response = create_new_user(payload)
 
         with allure.step("Проверить ошибку отсутствия обязательного поля"):
